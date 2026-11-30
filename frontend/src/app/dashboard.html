@@ -1,0 +1,101 @@
+<header class="page-header">
+  <div><p class="eyebrow">YOUR OVERVIEW</p><h1>Dashboard</h1><p>Your balances and everyday banking, all in one place.</p></div>
+  <button type="button" class="secondary-button" (click)="refresh()">↻ &nbsp; Refresh data</button>
+</header>
+
+@if (feedback) {
+  <div class="notice" [class.notice-error]="feedbackError" role="status">{{ feedback }}</div>
+}
+
+<section class="panel balance-panel">
+  <div class="panel-heading"><div><p class="eyebrow">BALANCE OVERVIEW</p><h2>Your money, at a glance</h2><p class="muted">Checking accounts and rechargeable cards linked to you.</p></div><span class="page-badge">LIVE BALANCES</span></div>
+  @if (balanceLoading) {
+    <p class="empty-state">Loading balances...</p>
+  } @else if (balanceError) {
+    <p class="notice notice-error" role="alert">{{ balanceError }}</p>
+  } @else if (balances) {
+    <div class="balance-content">
+      <div class="balance-total"><p class="muted">Total available</p><strong>{{ total | number:'1.2-2' }}</strong><span>Across your accounts and cards</span></div>
+      <div class="chart-area">
+        <div class="pie-chart" [class.empty-chart]="total === 0" [style.--cash-percent]="cashPercentage + '%'" role="img"
+             [attr.aria-label]="'Balance breakdown: cash ' + balances.cash + ', cards ' + balances.cards"></div>
+        <div class="legend">
+          <div><span class="legend-dot cash-dot"></span><span>Cash in accounts<strong>{{ balances.cash | number:'1.2-2' }}</strong></span></div>
+          <div><span class="legend-dot card-dot"></span><span>On cards<strong>{{ balances.cards | number:'1.2-2' }}</strong></span></div>
+        </div>
+      </div>
+    </div>
+  }
+</section>
+
+<div class="section-title"><div><p class="eyebrow">QUICK ACTIONS</p><h2>Move your money</h2></div><p>Complete a transaction below.</p></div>
+<div class="action-grid">
+  <section class="panel action-panel">
+    <div class="panel-heading"><div><p class="eyebrow">BANK TRANSFER</p><h3>Transfer via IBAN</h3></div><span class="panel-icon">↗</span></div>
+    <form [formGroup]="transferForm" (ngSubmit)="transferIban()" class="form-stack">
+      @if (profile && profile.ibans.length > 1) {
+        <label>From IBAN<select formControlName="sender_iban">
+          <option value="">Select an account</option>
+          @for (iban of profile.ibans; track iban) { <option [value]="iban">{{ iban }}</option> }
+        </select></label>
+      } @else {
+        <label>From IBAN<input type="text" formControlName="sender_iban" readonly placeholder="No account available"></label>
+      }
+      @if (profileLoading) { <p class="muted" role="status">Loading your accounts...</p> }
+      @else if (profileError) { <p class="notice notice-error" role="alert">{{ profileError }}</p> }
+      @else if (profile && profile.ibans.length === 0) { <p class="muted">No account available for this customer.</p> }
+      <label>To IBAN<input type="text" formControlName="receiver_iban" placeholder="Receiver IBAN"></label>
+      <label>Amount<input type="number" step="0.01" min="0.01" formControlName="amount"></label>
+      <button class="primary-button" type="submit" [disabled]="transferForm.invalid || profileLoading || !!profileError">Transfer funds <span>→</span></button>
+    </form>
+  </section>
+  <section class="panel action-panel">
+    <div class="panel-heading"><div><p class="eyebrow">ADD FUNDS</p><h3>Recharge a card</h3></div><span class="panel-icon">+</span></div>
+    <form [formGroup]="rechargeForm" (ngSubmit)="rechargeCard()" class="form-stack">
+      <label>Card number<input type="text" formControlName="card_number" placeholder="Card number"></label>
+      <label>Funding IBAN<input type="text" formControlName="source_iban" placeholder="Account IBAN"></label>
+      <label>Amount<input type="number" step="0.01" min="0.01" formControlName="amount"></label>
+      <button class="primary-button" type="submit" [disabled]="rechargeForm.invalid">Recharge card <span>→</span></button>
+    </form>
+  </section>
+  <section class="panel action-panel">
+    <div class="panel-heading"><div><p class="eyebrow">MAKE A PAYMENT</p><h3>Pay with card</h3></div><span class="panel-icon">▤</span></div>
+    <form [formGroup]="paymentForm" (ngSubmit)="makePayment()" class="form-stack">
+      <label>Card<select formControlName="card_id">
+        <option value="">Select a card</option>
+        @for (card of profile?.cards ?? []; track card.id) {
+          <option [value]="card.id" [disabled]="card.is_active !== 'ACTIVE'">•••• {{ card.last_four }}{{ card.is_active !== 'ACTIVE' ? ' (blocked)' : '' }}</option>
+        }
+      </select></label>
+      @if (profileLoading) { <p class="muted" role="status">Loading your cards...</p> }
+      @else if (profileError) { <p class="notice notice-error" role="alert">{{ profileError }}</p> }
+      @else if (profile && profile.cards.length === 0) { <p class="muted">No cards available for this customer.</p> }
+      <div class="form-row">
+        <label>CVV<input type="password" formControlName="cvv" placeholder="CVV"></label>
+        <label>Month<input type="number" formControlName="expiry_month" placeholder="MM"></label>
+        <label>Year<input type="number" formControlName="expiry_year" placeholder="YYYY"></label>
+      </div>
+      <label>Merchant<input type="text" formControlName="merchant_name" placeholder="Merchant name"></label>
+      <label>Amount<input type="number" step="0.01" min="0.01" formControlName="amount"></label>
+      <button class="primary-button" type="submit" [disabled]="paymentForm.invalid || profileLoading || !!profileError">Make payment <span>→</span></button>
+    </form>
+  </section>
+</div>
+
+<section class="panel activity-panel">
+  <div class="panel-heading"><div><p class="eyebrow">TRANSACTION AUDIT</p><h2>Recent activity</h2><p class="muted">Shared activity across the demo.</p></div></div>
+  @if (logsLoading) {
+    <p class="empty-state">Loading activity...</p>
+  } @else if (logsError) {
+    <p class="notice notice-error" role="alert">{{ logsError }}</p>
+  } @else if (logs.length === 0) {
+    <p class="empty-state">No transactions yet.</p>
+  } @else {
+    <div class="table-wrap"><table>
+      <thead><tr><th>Transaction</th><th>From / to</th><th>Date</th><th>Amount</th></tr></thead>
+      <tbody>@for (log of logs; track log.id) {
+        <tr><td class="table-name">{{ log.tx_type }}</td><td>{{ log.source_identifier }} → {{ log.destination_identifier }}</td><td>{{ log.timestamp | date:'short' }}</td><td>{{ log.amount | number:'1.2-2' }}</td></tr>
+      }</tbody>
+    </table></div>
+  }
+</section>

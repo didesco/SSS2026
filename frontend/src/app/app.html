@@ -1,0 +1,15 @@
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" routerLink="/dashboard"><span class="brand-mark">S</span><span>SomeBank<span class="brand-sub">DEMO PORTAL</span></span></a>
+    <p class="nav-label">WORKSPACE</p>
+    <nav aria-label="Main navigation">
+      <a routerLink="/dashboard" routerLinkActive="active" ariaCurrentWhenActive="page"><span aria-hidden="true">◫</span> Dashboard</a>
+      <a routerLink="/admin" routerLinkActive="active" ariaCurrentWhenActive="page"><span aria-hidden="true">♙</span> Administration</a>
+    </nav>
+    <div class="sidebar-bottom">
+      <p>Demo environment<br><span>Shared access for all users</span></p>
+      <button type="button" class="sign-out" (click)="logout()">Sign out <span aria-hidden="true">↗</span></button>
+    </div>
+  </aside>
+  <main class="main-content"><router-outlet /></main>
+</div>

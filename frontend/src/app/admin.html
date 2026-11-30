@@ -1,0 +1,54 @@
+<header class="page-header">
+  <div><p class="eyebrow">CUSTOMER MANAGEMENT</p><h1>Administration</h1><p>Manage banking customers and issue their cards.</p></div>
+  <span class="page-badge">Shared demo access</span>
+</header>
+
+@if (feedback) {
+  <div class="notice" [class.notice-error]="feedbackError" role="status">{{ feedback }}</div>
+}
+
+<div class="admin-grid">
+  <section class="panel">
+    <div class="panel-heading"><div><p class="eyebrow">GET STARTED</p><h2>Create a customer</h2></div><span class="panel-icon">+</span></div>
+    <p class="muted">A checking account is created automatically.</p>
+    <form [formGroup]="userForm" (ngSubmit)="createUser()" class="form-stack">
+      <label>Full name<input type="text" formControlName="full_name" placeholder="e.g. Alex Morgan"></label>
+      <label>Email address<input type="email" formControlName="email" placeholder="alex@example.com"></label>
+      <button type="submit" class="primary-button" [disabled]="userForm.invalid">Create customer <span>→</span></button>
+    </form>
+  </section>
+  <section class="panel">
+    <div class="panel-heading"><div><p class="eyebrow">CARD SERVICES</p><h2>Issue a card</h2></div><span class="panel-icon">▤</span></div>
+    <p class="muted">Choose an existing customer to issue a rechargeable card.</p>
+    <form [formGroup]="cardForm" (ngSubmit)="issueCard()" class="form-stack">
+      <label>Customer
+        <select formControlName="user_id">
+          <option value="">Select a customer</option>
+          @for (user of users; track user.id) { <option [value]="user.id">{{ user.full_name }} (ID {{ user.id }})</option> }
+        </select>
+      </label>
+      <button type="submit" class="primary-button" [disabled]="cardForm.invalid">Issue card <span>→</span></button>
+    </form>
+  </section>
+</div>
+
+<section class="panel customers-panel">
+  <div class="panel-heading">
+    <div><p class="eyebrow">CUSTOMER DIRECTORY</p><h2>All customers</h2><p class="muted">Banking customers registered in this demo.</p></div>
+    <button class="secondary-button" type="button" (click)="loadUsers()">Refresh</button>
+  </div>
+  @if (usersLoading) {
+    <p class="empty-state">Loading customers...</p>
+  } @else if (usersError) {
+    <p class="notice notice-error" role="alert">{{ usersError }}</p>
+  } @else if (users.length === 0) {
+    <p class="empty-state">No customers yet. Create one to get started.</p>
+  } @else {
+    <div class="table-wrap"><table>
+      <thead><tr><th>ID</th><th>Customer</th><th>Email</th><th>Account IBAN</th></tr></thead>
+      <tbody>@for (user of users; track user.id) {
+        <tr><td>#{{ user.id }}</td><td class="table-name">{{ user.full_name }}</td><td>{{ user.email }}</td><td>{{ user.ibans.join(', ') || 'No accounts' }}</td></tr>
+      }</tbody>
+    </table></div>
+  }
+</section>
