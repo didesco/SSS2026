@@ -1,0 +1,24 @@
+# --- Stage 1: Build ---
+FROM node:20-alpine AS builder
+
+WORKDIR /repo
+
+# Installiamo git e cloniamo il repository
+RUN apk add --no-cache git && git clone https://github.com/mmenapace/SomeBankingApp.git .
+
+WORKDIR /repo/frontend
+
+# Reindirizziamo le chiamate API del frontend verso /api (gestito dal reverse proxy Nginx)
+RUN find src -type f -exec sed -i 's|http://127.0.0.1:8000|/api|g; s|http://localhost:8000|/api|g' {} +
+
+# Installiamo le dipendenze e compiliamo l'app Angular
+RUN npm install && npm run build
+
+# --- Stage 2: Runtime Nginx ---
+FROM nginx:alpine
+
+COPY --from=builder /repo/frontend/dist/some-banking-frontend/browser /usr/share/nginx/html
+
+EXPOSE 80
+
+CMD ["nginx", "-g", "daemon off;"]
