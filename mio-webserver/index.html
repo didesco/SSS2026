@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SSS 2026 - Nginx Container</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #f8fafc; padding: 20px; }
+    .card { background: rgba(30, 41, 59, 0.85); border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 16px; padding: 36px; max-width: 440px; width: 100%; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4); text-align: center; }
+    .badge { display: inline-block; background: rgba(56, 189, 148, 0.15); color: #38bdf8; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 6px 12px; border-radius: 999px; margin-bottom: 16px; }
+    h1 { font-size: 1.75rem; margin-bottom: 10px; }
+    p { color: #94a3b8; font-size: 0.95rem; line-height: 1.5; margin-bottom: 24px; }
+    .login-box { display: flex; flex-direction: column; gap: 12px; text-align: left; }
+    input { width: 100%; padding: 12px 14px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; font-size: 0.95rem; outline: none; }
+    input:focus { border-color: #38bdf8; }
+    button { margin-top: 4px; padding: 12px; border: none; border-radius: 8px; background: #38bdf8; color: #0f172a; font-weight: 700; font-size: 0.95rem; cursor: pointer; }
+    button:hover { background: #7dd3fc; }
+    #msg { margin-top: 16px; font-size: 0.9rem; font-weight: 600; color: #4ade80; min-height: 20px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <span class="badge">Docker + Nginx Alpine</span>
+    <h1>Benvenuto su SSS 2026</h1>
+    <p>Container servito da <strong>andreacasu7826/mio-sito</strong>. Accedi qui sotto per testare la pagina dinamica.</p>
+    <form class="login-box" onsubmit="gestisciAccesso(event)">
+      <input type="text" id="username" placeholder="Nome utente" required />
+      <input type="password" id="password" placeholder="Password" required />
+      <button type="submit">Entra nel Container</button>
+    </form>
+    <div id="msg"></div>
+  </div>
+  <script>
+    function gestisciAccesso(e) {
+      e.preventDefault();
+      const user = document.getElementById("username").value;
+      document.getElementById("msg").textContent = "Ciao " + user + "! Login simulato con successo.";
+    }
+  </script>
+</body>
+</html>
