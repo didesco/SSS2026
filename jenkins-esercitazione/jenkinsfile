@@ -1,0 +1,26 @@
+﻿pipeline {
+    agent any
+
+    stages {
+        stage('Checkout') {
+            steps {
+                git branch: 'main', url: 'https://github.com/didesco/SSS2026.git'
+            }
+        }
+        stage('Build Backend') {
+            steps {
+                sh 'docker build -t banking-backend:jenkins ./jenkins-esercitazione/backend'
+            }
+        }
+        stage('Build Frontend') {
+            steps {
+                sh 'docker build -t banking-frontend:jenkins ./jenkins-esercitazione/frontend'
+            }
+        }
+        stage('Build Proxy') {
+            steps {
+                sh 'docker build -t banking-proxy:jenkins ./jenkins-esercitazione/proxy'
+            }
+        }
+    }
+}
