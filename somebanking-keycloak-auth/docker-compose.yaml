@@ -1,0 +1,35 @@
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:latest
+    command: start-dev --import-realm
+    env_file:
+      - ./keycloak/.env
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./keycloak/banking-realm.json:/opt/keycloak/data/import/banking-realm.json
+
+  backend:
+    image: banking-backend:keycloak-jenkins
+    build: ./backend
+    expose:
+      - "8000"
+    depends_on:
+      - keycloak
+
+  frontend:
+    image: banking-frontend:keycloak-jenkins
+    build: ./frontend
+    expose:
+      - "80"
+    depends_on:
+      - keycloak
+
+  proxy:
+    image: banking-proxy:keycloak-jenkins
+    build: ./proxy
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+      - frontend

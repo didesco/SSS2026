@@ -1,0 +1,13 @@
+_src_develop/
+node_modules/
+dist/
+.angular/
+venv/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.env
+keycloak/.env
+*.db
+*.sqlite3
